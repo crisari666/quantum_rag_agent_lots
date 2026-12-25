@@ -266,12 +266,18 @@ export class ProjectLotExcelParserService {
   }
 
   /**
-   * Normalizes "12", "12.0", "L-12" → "12" when the numeric part is clear.
+   * Normalizes "12", "12.0", "L-12" → "12". Keeps sub-lot suffixes: "01A" → "1A".
    */
   public normalizeLotNumber(raw: string): string {
     const trimmed = raw.trim();
     if (!trimmed) {
       return '';
+    }
+    const lotMatch = trimmed.match(/^0*(\d+)([A-Za-z]*)$/);
+    if (lotMatch) {
+      const digits = String(parseInt(lotMatch[1], 10));
+      const suffix = lotMatch[2].toUpperCase();
+      return `${digits}${suffix}`;
     }
     const digitMatch = trimmed.match(/(\d+)/);
     if (digitMatch) {

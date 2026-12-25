@@ -252,6 +252,12 @@ export class ProjectLotKmlParserService {
 
   private normalizeLotNumber(raw: string): string {
     const trimmed = raw.trim();
+    const lotMatch = trimmed.match(/^0*(\d+)([A-Za-z]*)$/);
+    if (lotMatch) {
+      const digits = String(parseInt(lotMatch[1], 10));
+      const suffix = lotMatch[2].toUpperCase();
+      return `${digits}${suffix}`;
+    }
     const digitMatch = trimmed.match(/(\d+)/);
     if (digitMatch) {
       return String(parseInt(digitMatch[1], 10));

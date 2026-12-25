@@ -35,6 +35,18 @@ describe('ProjectLotExcelParserService stage defaults', () => {
     });
   });
 
+  it('keeps alphanumeric sub-lot numbers', async () => {
+    const buffer = await buildBuffer([
+      ['stage', 'nLots', 'area', 'price', 'status'],
+      ['1', '01A', '150', '17000000', ''],
+      ['1', '1B', '150', '17000000', ''],
+      ['1', '12.0', '150', '17000000', ''],
+    ]);
+    const result = await parser.parseWorkbook(buffer);
+    expect(result.errors).toEqual([]);
+    expect(result.rows.map((row) => row.number)).toEqual(['1A', '1B', '12']);
+  });
+
   it('maps general/default stage labels to 1', async () => {
     const buffer = await buildBuffer([
       ['stage', 'nLots', 'area', 'price', 'status'],

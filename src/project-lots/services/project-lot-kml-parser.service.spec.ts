@@ -58,6 +58,30 @@ describe('ProjectLotKmlParserService', () => {
     });
   });
 
+  it('keeps alphanumeric sub-lot numbers from ExtendedData and name', () => {
+    const kml = buildKml(`
+      <Placemark>
+        <name>1-1A</name>
+        <ExtendedData>
+          <SchemaData schemaUrl="#LotSchema">
+            <SimpleData name="lotNumber">01A</SimpleData>
+            <SimpleData name="stageKey">1</SimpleData>
+          </SchemaData>
+        </ExtendedData>
+        <Polygon><outerBoundaryIs><LinearRing><coordinates>${square(-74.76, 4.12)}</coordinates></LinearRing></outerBoundaryIs></Polygon>
+      </Placemark>
+      <Placemark>
+        <name>1-1B</name>
+        <Polygon><outerBoundaryIs><LinearRing><coordinates>${square(-74.75, 4.12)}</coordinates></LinearRing></outerBoundaryIs></Polygon>
+      </Placemark>
+    `);
+    const geojson = parser.parseLotsPolygons(kml);
+    expect(geojson.features.map((feature) => feature.properties.lotNumber)).toEqual([
+      '1A',
+      '1B',
+    ]);
+  });
+
   it('parses stage-lot from placemark name when ExtendedData is missing', () => {
     const kml = buildKml(`
       <Placemark>
