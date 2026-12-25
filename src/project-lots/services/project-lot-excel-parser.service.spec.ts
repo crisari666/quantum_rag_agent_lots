@@ -47,6 +47,17 @@ describe('ProjectLotExcelParserService stage defaults', () => {
     expect(result.rows.map((row) => row.number)).toEqual(['1A', '1B', '12']);
   });
 
+  it('normalizes colon and hyphen stage-lot numbers', async () => {
+    const buffer = await buildBuffer([
+      ['stage', 'nLots', 'area', 'price', 'status'],
+      ['1', '1:1A', '150', '17000000', ''],
+      ['1', '1-1B', '150', '17000000', ''],
+    ]);
+    const result = await parser.parseWorkbook(buffer);
+    expect(result.errors).toEqual([]);
+    expect(result.rows.map((row) => row.number)).toEqual(['1A', '1B']);
+  });
+
   it('maps general/default stage labels to 1', async () => {
     const buffer = await buildBuffer([
       ['stage', 'nLots', 'area', 'price', 'status'],

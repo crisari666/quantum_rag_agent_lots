@@ -82,6 +82,34 @@ describe('ProjectLotKmlParserService', () => {
     ]);
   });
 
+  it('parses colon and hyphen stage-lot names as the same lot identity', () => {
+    const kml = buildKml(`
+      <Placemark>
+        <name>1:1A</name>
+        <Polygon><outerBoundaryIs><LinearRing><coordinates>${square(-74.76, 4.12)}</coordinates></LinearRing></outerBoundaryIs></Polygon>
+      </Placemark>
+      <Placemark>
+        <name>1-1B</name>
+        <ExtendedData>
+          <SchemaData schemaUrl="#LotSchema">
+            <SimpleData name="lotNumber">1:1B</SimpleData>
+            <SimpleData name="stageKey">1</SimpleData>
+          </SchemaData>
+        </ExtendedData>
+        <Polygon><outerBoundaryIs><LinearRing><coordinates>${square(-74.75, 4.12)}</coordinates></LinearRing></outerBoundaryIs></Polygon>
+      </Placemark>
+    `);
+    const geojson = parser.parseLotsPolygons(kml);
+    expect(geojson.features[0].properties).toMatchObject({
+      stageKey: '1',
+      lotNumber: '1A',
+    });
+    expect(geojson.features[1].properties).toMatchObject({
+      stageKey: '1',
+      lotNumber: '1B',
+    });
+  });
+
   it('parses stage-lot from placemark name when ExtendedData is missing', () => {
     const kml = buildKml(`
       <Placemark>

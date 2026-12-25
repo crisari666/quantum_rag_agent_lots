@@ -6,8 +6,8 @@ import type {
 } from '../types/project-lot-map.type';
 
 const LOTES_FOLDER_NAME = 'Lotes (poligonos)';
-/** Placemark names like `1-12` / `2-3` (stage-lot). */
-const STAGE_LOT_NAME_REGEX = /^(\d+)\s*[-–_]\s*(.+)$/;
+/** Placemark names like `1-12` / `1:1A` / `2-3` (stage-lot). */
+const STAGE_LOT_NAME_REGEX = /^(\d+)\s*[:\-–_]\s*(.+)$/;
 
 type ParsedPolygon = Readonly<{
   lotNumber: string;
@@ -26,7 +26,7 @@ export class ProjectLotKmlParserService {
    * Converts KML buffer into a FeatureCollection.
    * Stage assignment priority:
    * 1) ExtendedData stageKey + lotNumber
-   * 2) Placemark name `{stage}-{lot}` (e.g. 1-1, 2-3)
+   * 2) Placemark name `{stage}-{lot}` or `{stage}:{lot}` (e.g. 1-1, 1:1A, 2-3)
    * 3) Legacy plain lot numbers → west/east by centroid lon
    */
   public parseLotsPolygons(
@@ -157,7 +157,7 @@ export class ProjectLotKmlParserService {
   }
 
   /**
-   * Prefers ExtendedData, then `{stage}-{lot}` name, else legacy plain lot number.
+   * Prefers ExtendedData, then `{stage}-{lot}` / `{stage}:{lot}` name, else legacy plain lot number.
    */
   private resolveLotIdentity(
     placemark: string,
@@ -252,16 +252,18 @@ export class ProjectLotKmlParserService {
 
   private normalizeLotNumber(raw: string): string {
     const trimmed = raw.trim();
-    const lotMatch = trimmed.match(/^0*(\d+)([A-Za-z]*)$/);
+    const stageLotMatch = trimmed.match(STAGE_LOT_NAME_REGEX);
+    const lotPart = (stageLotMatch?.[2] ?? trimmed).trim();
+    const lotMatch = lotPart.match(/^0*(\d+)([A-Za-z]*)$/);
     if (lotMatch) {
       const digits = String(parseInt(lotMatch[1], 10));
       const suffix = lotMatch[2].toUpperCase();
       return `${digits}${suffix}`;
     }
-    const digitMatch = trimmed.match(/(\d+)/);
+    const digitMatch = lotPart.match(/(\d+)/);
     if (digitMatch) {
       return String(parseInt(digitMatch[1], 10));
     }
-    return trimmed;
+    return lotPart;
   }
 }
